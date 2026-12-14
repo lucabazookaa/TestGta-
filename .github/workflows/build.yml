@@ -1,0 +1,26 @@
+name: Build RigCam
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source and add Script Hook V .NET
+        shell: pwsh
+        run: |
+          Expand-Archive -Path RigCam-1_1_0-source.zip -DestinationPath src_unz -Force
+          New-Item -ItemType Directory -Force -Path src_unz/libs | Out-Null
+          Copy-Item ScriptHookVDotNet3.dll src_unz/libs/ScriptHookVDotNet3.dll -Force
+      - name: Build
+        working-directory: src_unz
+        run: dotnet build RigCam.csproj -c Release
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out/RigCam-1.1.0 | Out-Null
+          Copy-Item src_unz/bin/Release/RigCam.dll out/RigCam-1.1.0/
+          Copy-Item src_unz/RigCam.ini out/RigCam-1.1.0/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RigCam-1.1.0
+          path: out/RigCam-1.1.0
