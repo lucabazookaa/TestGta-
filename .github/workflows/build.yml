@@ -8,7 +8,7 @@ jobs:
       - name: Unpack source and add game libraries
         shell: pwsh
         run: |
-          Expand-Archive -Path RigCam-1_1_0-net8-source.zip -DestinationPath src_unz -Force
+          Expand-Archive -Path RigCam-1_1_1-net8-source.zip -DestinationPath src_unz -Force
           New-Item -ItemType Directory -Force -Path src_unz/libs | Out-Null
           $shv = Get-ChildItem -Recurse -File -Filter "ScriptHookVDotNet3*.dll" | Where-Object { $_.FullName -notlike "*src_unz*" } | Select-Object -First 1
           $wf = Get-ChildItem -Recurse -File | Where-Object { $_.Name -like "System*Windows*Forms*.dll" -and $_.FullName -notlike "*src_unz*" } | Select-Object -First 1
@@ -23,10 +23,10 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path out/RigCam-1.1.0 | Out-Null
-          Copy-Item src_unz/bin/Release/RigCam.dll out/RigCam-1.1.0/
-          Copy-Item src_unz/RigCam.ini out/RigCam-1.1.0/
+          New-Item -ItemType Directory -Force -Path out/RigCam-1.1.1 | Out-Null
+          Copy-Item src_unz/bin/Release/RigCam.dll out/RigCam-1.1.1/
+          Copy-Item src_unz/RigCam.ini out/RigCam-1.1.1/
       - uses: actions/upload-artifact@v4
         with:
-          name: RigCam-1.1.0
-          path: out/RigCam-1.1.0
+          name: RigCam-1.1.1
+          path: out/RigCam-1.1.1
