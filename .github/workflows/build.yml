@@ -5,21 +5,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack source and add Script Hook V .NET
+      - name: Unpack source and add game libraries
         shell: pwsh
         run: |
-          Expand-Archive -Path RigCam-1_1_0-source.zip -DestinationPath src_unz -Force
+          Expand-Archive -Path RigCam-1_1_0-net8-source.zip -DestinationPath src_unz -Force
           New-Item -ItemType Directory -Force -Path src_unz/libs | Out-Null
           Copy-Item ScriptHookVDotNet3.dll src_unz/libs/ScriptHookVDotNet3.dll -Force
-      - name: Retarget project to .NET 8
-        shell: pwsh
-        run: |
-          $p = 'src_unz/RigCam.csproj'
-          $x = Get-Content $p -Raw
-          $x = $x -replace '<TargetFramework>net48</TargetFramework>', '<TargetFramework>net8.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><EnableWindowsTargeting>true</EnableWindowsTargeting>'
-          $x = $x -replace '<Reference Include="System.Windows.Forms" />', ''
-          $x = $x -replace '<Reference Include="System.Drawing" />', ''
-          Set-Content $p $x
+          Copy-Item System_Windows_Forms.dll src_unz/libs/System.Windows.Forms.dll -Force
       - name: Build
         working-directory: src_unz
         run: dotnet build RigCam.csproj -c Release
