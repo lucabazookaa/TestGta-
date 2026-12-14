@@ -10,8 +10,13 @@ jobs:
         run: |
           Expand-Archive -Path RigCam-1_1_0-net8-source.zip -DestinationPath src_unz -Force
           New-Item -ItemType Directory -Force -Path src_unz/libs | Out-Null
-          Copy-Item ScriptHookVDotNet3.dll src_unz/libs/ScriptHookVDotNet3.dll -Force
-          Copy-Item System_Windows_Forms.dll src_unz/libs/System.Windows.Forms.dll -Force
+          $shv = Get-ChildItem -Recurse -File -Filter "ScriptHookVDotNet3*.dll" | Where-Object { $_.FullName -notlike "*src_unz*" } | Select-Object -First 1
+          $wf = Get-ChildItem -Recurse -File | Where-Object { $_.Name -like "System*Windows*Forms*.dll" -and $_.FullName -notlike "*src_unz*" } | Select-Object -First 1
+          if (-not $shv) { throw "ScriptHookVDotNet3.dll not found in the repo" }
+          if (-not $wf) { throw "System.Windows.Forms dll not found in the repo" }
+          Write-Host "Using $($shv.Name) and $($wf.Name)"
+          Copy-Item $shv.FullName src_unz/libs/ScriptHookVDotNet3.dll -Force
+          Copy-Item $wf.FullName src_unz/libs/System.Windows.Forms.dll -Force
       - name: Build
         working-directory: src_unz
         run: dotnet build RigCam.csproj -c Release
